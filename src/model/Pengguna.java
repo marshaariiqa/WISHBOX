@@ -1,7 +1,6 @@
 package model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDate;
 
 public class Pengguna {
     private String idPengguna;
@@ -9,53 +8,56 @@ public class Pengguna {
     private String email;
     private String password;
     private String namaLengkap;
-    private List<Keinginan> daftarKeinginan;
+    private String metodeLogin;
+    private LocalDate tanggalBergabung;
 
-    // Constructor Login Reguler
+    // Constructor 1: Registrasi / Login Email & Password
     public Pengguna(String idPengguna, String username, String email, String password, String namaLengkap) {
         this.idPengguna = idPengguna;
         this.username = username;
         this.email = email;
         this.password = password;
         this.namaLengkap = namaLengkap;
-        this.daftarKeinginan = new ArrayList<>();
+        this.metodeLogin = "Email";
+        this.tanggalBergabung = LocalDate.now();
     }
 
-    // Constructor Otomatis untuk "Masuk dengan Google"
+    // Constructor 2: Login dengan Google
     public Pengguna(String idPengguna, String email, String namaLengkap) {
         this(idPengguna, email.split("@")[0], email, "", namaLengkap);
+        this.metodeLogin = "Google";
     }
 
-    public boolean validasiLogin(String identifier, String inputPass) {
-        boolean cocokId = this.username.equalsIgnoreCase(identifier) || this.email.equalsIgnoreCase(identifier);
-        return cocokId && this.password.equals(inputPass);
+    // Getters & Setters
+    public String getIdPengguna() {
+        return idPengguna;
     }
 
-    public void tambahKeinginan(Keinginan item) { 
-        this.daftarKeinginan.add(item); 
+    public String getUsername() {
+        return username;
     }
 
-    public void hapusKeinginan(Keinginan item) { 
-        this.daftarKeinginan.remove(item); 
+    public String getEmail() {
+        return email;
     }
 
-    public List<Keinginan> getDaftarKeinginan() { 
-        return daftarKeinginan; 
+    public String getPassword() {
+        return password;
     }
 
-    public String getIdPengguna() { 
-        return idPengguna; 
+    public String getNamaLengkap() {
+        return namaLengkap;
     }
 
-    public String getUsername() { 
-        return username; 
+    public String getMetodeLogin() {
+        return metodeLogin;
     }
 
-    public String getEmail() { 
-        return email; 
+    public LocalDate getTanggalBergabung() {
+        return tanggalBergabung;
     }
 
-    public String getNamaLengkap() { 
-        return namaLengkap; 
+    public void setTanggalBergabung(LocalDate tanggalBergabung) {
+        this.tanggalBergabung = tanggalBergabung;
     }
 }

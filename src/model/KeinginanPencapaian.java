@@ -21,13 +21,17 @@ public class KeinginanPencapaian extends Keinginan {
     }
 
     @Override
-    public double hitungTotalKebutuhan() {
+    public double hitungTotalTarget() {
         return getTargetBiaya();
     }
 
     @Override
     public String getDetailKhusus() {
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd MM yyyy");
+        if (targetTanggal == null) {
+            return "Target Tanggal: -";
+        }
+
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd MMM yyyy");
         return "Target Tanggal: " + targetTanggal.format(fmt);
     }
 

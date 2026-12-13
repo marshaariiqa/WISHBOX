@@ -12,6 +12,7 @@ public abstract class Keinginan implements DapatDilacak {
     private double targetBiaya;
     private double danaTerkumpul;
     private String pathGambar;
+    private LocalDate tanggalDibuat;
     private List<RiwayatTabungan> riwayatTabungan;
 
     public Keinginan(String id, String nama, Kategori kategori, Prioritas prioritas,
@@ -23,6 +24,7 @@ public abstract class Keinginan implements DapatDilacak {
         this.targetBiaya = targetBiaya;
         this.danaTerkumpul = 0;
         this.pathGambar = pathGambar;
+        this.tanggalDibuat = LocalDate.now();
         this.riwayatTabungan = new ArrayList<>();
 
         if (danaAwal > 0) {
@@ -42,14 +44,14 @@ public abstract class Keinginan implements DapatDilacak {
     }
 
     // Method abstrak untuk Polymorphism
-    public abstract double hitungTotalKebutuhan();
+    public abstract double hitungTotalTarget();
     public abstract String getDetailKhusus();
     public abstract String getLabelTipe();
 
     // Implementasi Interface DapatDilacak
     @Override
-    public double hitungPersentaseProgres() {
-        double total = hitungTotalKebutuhan();
+    public double hitungPersentaseProgress() {
+        double total = hitungTotalTarget();
         if (total <= 0) 
             return 100.0;
 
@@ -59,16 +61,16 @@ public abstract class Keinginan implements DapatDilacak {
 
     @Override
     public double hitungSisaKekurangan() {
-        return Math.max(0, hitungTotalKebutuhan() - danaTerkumpul);
+        return Math.max(0, hitungTotalTarget() - danaTerkumpul);
     }
 
     public double hitungSurplus() {
-        return Math.max(0, danaTerkumpul - hitungTotalKebutuhan());
+        return Math.max(0, danaTerkumpul - hitungTotalTarget());
     }
     
     @Override
     public boolean isTercapai() {
-        return danaTerkumpul >= hitungTotalKebutuhan();
+        return danaTerkumpul >= hitungTotalTarget();
     }
 
     // Encapsulation: Getter & Setter
@@ -118,6 +120,14 @@ public abstract class Keinginan implements DapatDilacak {
 
     public void setPathGambar(String pathGambar) { 
         this.pathGambar = pathGambar; 
+    }
+
+    public LocalDate getTanggalDibuat() {
+        return tanggalDibuat;
+    }
+
+    public void setTanggalDibuat(LocalDate tanggalDibuat) {
+        this.tanggalDibuat = tanggalDibuat;
     }
 
     public List<RiwayatTabungan> getRiwayatTabungan() { 
