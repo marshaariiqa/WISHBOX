@@ -3,17 +3,19 @@ package model;
 public enum Kategori {
     ELEKTRONIK("Elektronik"),
     PENDIDIKAN("Pendidikan"),
-    TRAVEL("Travel"),
+    LIBURAN("Liburan"),
     FASHION("Fashion"),
-    HOBI("Hobi");
+    KESEHATAN("Kesehatan"),
+    LAINNYA("Lainnya");
 
     private final String label;
-    Kategori(String label) { 
-        this.label = label; 
+
+    Kategori(String label) {
+        this.label = label;
     }
 
-    @Override 
-    public String toString() { 
-        return label; 
+    @Override
+    public String toString() {
+        return label;
     }
 }

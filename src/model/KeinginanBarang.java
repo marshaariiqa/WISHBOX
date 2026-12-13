@@ -18,7 +18,7 @@ public class KeinginanBarang extends Keinginan {
     }
 
     @Override
-    public double hitungTotalKebutuhan() {
+    public double hitungTotalTarget() {
         return getTargetBiaya() + estimasiOngkir;
     }
 

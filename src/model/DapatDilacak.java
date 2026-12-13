@@ -1,7 +1,8 @@
 package model;
 
 public interface DapatDilacak {
-    double hitungPersentaseProgres();
+    double hitungTotalTarget();
     double hitungSisaKekurangan();
+    double hitungPersentaseProgress();
     boolean isTercapai();
 }
