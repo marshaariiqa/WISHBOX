@@ -3,10 +3,9 @@ package model;
 public enum Kategori {
     ELEKTRONIK("Elektronik"),
     PENDIDIKAN("Pendidikan"),
-    LIBURAN("Liburan"),
+    TRAVEL("Travel"),
     FASHION("Fashion"),
-    KESEHATAN("Kesehatan"),
-    LAINNYA("Lainnya");
+    HOBI("Hobi");
 
     private final String label;
 

@@ -33,14 +33,19 @@ public abstract class Keinginan implements DapatDilacak {
     }
 
     public void tambahTabungan(double nominal, String catatan) {
+        tambahTabungan(LocalDate.now(), nominal, catatan);
+    }
+
+    public void tambahTabungan(LocalDate tanggal, double nominal, String catatan) {
         if (nominal <= 0) {
             throw new IllegalArgumentException("Nominal setoran harus lebih dari 0.");
         }
 
+        LocalDate tanggalFinal = (tanggal == null) ? LocalDate.now() : tanggal;
         String catatanFinal = (catatan == null || catatan.trim().isEmpty()) ? "-" : catatan;
         this.danaTerkumpul += nominal;
         String idRiwayat = "RWYT-" + (this.riwayatTabungan.size() + 1);
-        this.riwayatTabungan.add(new RiwayatTabungan(idRiwayat, LocalDate.now(), nominal, catatanFinal));
+        this.riwayatTabungan.add(new RiwayatTabungan(idRiwayat, tanggalFinal, nominal, catatanFinal));
     }
 
     // Method abstrak untuk Polymorphism

@@ -6,17 +6,15 @@ public class Pengguna {
     private String idPengguna;
     private String username;
     private String email;
-    private String password;
     private String namaLengkap;
     private String metodeLogin;
     private LocalDate tanggalBergabung;
 
     // Constructor 1: Registrasi / Login Email & Password
-    public Pengguna(String idPengguna, String username, String email, String password, String namaLengkap) {
+    public Pengguna(String idPengguna, String username, String email, String namaLengkap) {
         this.idPengguna = idPengguna;
         this.username = username;
         this.email = email;
-        this.password = password;
         this.namaLengkap = namaLengkap;
         this.metodeLogin = "Email";
         this.tanggalBergabung = LocalDate.now();
@@ -24,7 +22,7 @@ public class Pengguna {
 
     // Constructor 2: Login dengan Google
     public Pengguna(String idPengguna, String email, String namaLengkap) {
-        this(idPengguna, email.split("@")[0], email, "", namaLengkap);
+        this(idPengguna, email.split("@")[0], email, namaLengkap);
         this.metodeLogin = "Google";
     }
 
@@ -39,10 +37,6 @@ public class Pengguna {
 
     public String getEmail() {
         return email;
-    }
-
-    public String getPassword() {
-        return password;
     }
 
     public String getNamaLengkap() {
