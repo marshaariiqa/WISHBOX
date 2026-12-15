@@ -1,5 +1,6 @@
 package exception;
 
+
 /** Input wajib dikosongkan (nama, kategori, prioritas, username, password, dst). */
 public class EmptyFieldException extends WishboxException {
     private final String fieldName;
