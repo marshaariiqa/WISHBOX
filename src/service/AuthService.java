@@ -42,7 +42,7 @@ public class AuthService {
             try {
                 Pengguna p = r.metodeLogin.equals("Google")
                         ? new Pengguna(r.idPengguna, r.email, r.namaLengkap)
-                        : new Pengguna(r.idPengguna, r.username, r.email, "", r.namaLengkap);
+                        : new Pengguna(r.idPengguna, r.username, r.email, r.namaLengkap);
                 p.setTanggalBergabung(LocalDate.parse(r.tanggalBergabung));
                 akun.put(r.idPengguna, p);
             } catch (java.time.format.DateTimeParseException e) {
@@ -56,7 +56,7 @@ public class AuthService {
     /** Akun demo sesuai persona. */
     private void seedDemo() {
         String id = newId();
-        akun.put(id, new Pengguna(id, "raka", "raka@wishbox.id", "", "Raka Pratama"));   // password asli hanya di hash
+        akun.put(id, new Pengguna(id, "raka", "raka@wishbox.id", "Raka Pratama"));   // password asli hanya di hash
         passwordHashes.put(id, hash("raka123"));
     }
 
