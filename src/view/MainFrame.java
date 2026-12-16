@@ -14,12 +14,12 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.geom.Path2D;
+import java.awt.geom.RoundRectangle2D;
 import java.nio.file.Path;
 
 /**
  * Jendela utama setelah masuk: header (logo dan menu profil) serta area halaman, keduanya bisa digulir.
- * Halaman Profil masih sementara sampai tahap berikutnya.
+ * Di halaman Profil, menu profil di header diganti tombol Keluar.
  */
 public class MainFrame extends JFrame {
     private final AuthService authService;
@@ -27,6 +27,8 @@ public class MainFrame extends JFrame {
     private final Pengguna pengguna;
     private final WishManager manager;
     private final JPanel areaHalaman = new JPanel(new BorderLayout());
+    private JComponent menuProfil;     // kanan header di Dashboard dan Detail
+    private JComponent tombolKeluar;   // kanan header di halaman Profil
     private final JScrollPane gulir;
     private final DashboardPanel dashboard;
 
@@ -80,11 +82,44 @@ public class MainFrame extends JFrame {
         profil.add(baris);
         profil.addActionListener(e -> bukaMenuProfil(profil));
 
+        menuProfil = profil;
+        tombolKeluar = buatTombolKeluar();
+        tombolKeluar.setVisible(false);
+
         JPanel kanan = new JPanel(new GridBagLayout());
         kanan.setOpaque(false);
-        kanan.add(profil);
+        kanan.add(menuProfil);
+        GridBagConstraints tepi = new GridBagConstraints();
+        tepi.insets = new Insets(0, 0, 0, 8);   // menu profil sudah punya jarak dalam 8 px
+        kanan.add(tombolKeluar, tepi);
         header.add(kanan, BorderLayout.EAST);
         return header;
+    }
+
+    /** Tombol "Keluar" bergaris merah; keluar setelah dikonfirmasi lewat dialog. */
+    private JButton buatTombolKeluar() {
+        JButton tombol = new JButton("Keluar") {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D g2 = Komponen.penaTeks(g);
+                RoundRectangle2D bentuk = new RoundRectangle2D.Float(
+                        0.5f, 0.5f, getWidth() - 1f, getHeight() - 1f, 20, 20);
+                boolean sorot = getModel().isRollover() || isFocusOwner();
+                g2.setColor(new Color(76, 5, 25, sorot ? 210 : 115));
+                g2.fill(bentuk);
+                g2.setColor(TarotTheme.DANGER);
+                g2.draw(bentuk);
+                DialogKeluar.lukisKeluar(g2, 16, 10, 20, TarotTheme.TEXT_ERROR);
+                KartuWishlist.tulis(g2, getText(), getFont(), TarotTheme.TEXT_ERROR, 44, 0, getHeight());
+                g2.dispose();
+            }
+        };
+        KolomForm.polos(tombol);
+        tombol.setRolloverEnabled(true);
+        tombol.setFont(TarotTheme.FONT_MEDIUM);
+        tombol.setPreferredSize(new Dimension(
+                Komponen.lebarTeks(tombol.getText(), tombol.getFont()) + 60, 40));
+        tombol.addActionListener(e -> new DialogKeluar(this, this::keluar).tampilkan());
+        return tombol;
     }
 
     // ==================== MENU PROFIL ====================
@@ -128,23 +163,23 @@ public class MainFrame extends JFrame {
         pemisah.setPreferredSize(new Dimension(256, 17));
         pemisah.setMaximumSize(new Dimension(Integer.MAX_VALUE, 17));
 
-        Komponen.TombolBaris tombolKeluar = barisMenu();
-        tombolKeluar.setBorder(new EmptyBorder(12, 16, 12, 12));
+        Komponen.TombolBaris barisKeluar = barisMenu();
+        barisKeluar.setBorder(new EmptyBorder(12, 16, 12, 12));
         JLabel ikon = new JLabel(ikonKeluar());
         JPanel isiKeluar = new JPanel(new BorderLayout(12, 0));
         isiKeluar.setOpaque(false);
         isiKeluar.add(ikon, BorderLayout.WEST);
         isiKeluar.add(new Komponen.Teks("Keluar", TarotTheme.FONT_MEDIUM, TarotTheme.TEXT_SECONDARY, 20),
                 BorderLayout.CENTER);
-        tombolKeluar.add(isiKeluar);
-        tombolKeluar.addActionListener(e -> {
+        barisKeluar.add(isiKeluar);
+        barisKeluar.addActionListener(e -> {
             lapisan.tutup();
             keluar();
         });
 
         menu.add(akun);
         menu.add(pemisah);
-        menu.add(tombolKeluar);
+        menu.add(barisKeluar);
         lapisan.tambahIsi(menu);
         lapisan.tampilkan(lapisan);
     }
@@ -163,14 +198,7 @@ public class MainFrame extends JFrame {
         return new Icon() {
             @Override public void paintIcon(Component c, Graphics g, int x, int y) {
                 Graphics2D g2 = TarotTheme.halus(g);
-                g2.translate(x, y);
-                g2.setColor(TarotTheme.TEXT_MUTED);
-                g2.setStroke(new BasicStroke(1.7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                Path2D garis = new Path2D.Float();
-                garis.moveTo(8, 3); garis.lineTo(4, 3); garis.lineTo(4, 17); garis.lineTo(8, 17);
-                garis.moveTo(8, 10); garis.lineTo(17, 10);
-                garis.moveTo(13, 6); garis.lineTo(17, 10); garis.lineTo(13, 14);
-                g2.draw(garis);
+                DialogKeluar.lukisKeluar(g2, x, y, 20, TarotTheme.TEXT_MUTED);
                 g2.dispose();
             }
             @Override public int getIconWidth() { return 20; }
@@ -186,6 +214,9 @@ public class MainFrame extends JFrame {
         if (pemilik != null && SwingUtilities.isDescendingFrom(pemilik, areaHalaman)) {
             fokus.clearFocusOwner();   // agar fokus tidak melompat ke tombol profil
         }
+        boolean diProfil = halaman instanceof ProfilPanel;
+        menuProfil.setVisible(!diProfil);
+        tombolKeluar.setVisible(diProfil);
         areaHalaman.removeAll();
         areaHalaman.add(halaman, BorderLayout.CENTER);
         areaHalaman.revalidate();
@@ -250,23 +281,7 @@ public class MainFrame extends JFrame {
     }
 
     public void bukaProfil() {
-        tampilkanHalaman(halamanSementara("Profil",
-                "Halaman Profil dibuat di Tahap 6. Klik logo untuk kembali."));
-    }
-
-    private static JPanel halamanSementara(String judul, String keterangan) {
-        JPanel halaman = new JPanel();
-        halaman.setOpaque(false);
-        halaman.setLayout(new BoxLayout(halaman, BoxLayout.Y_AXIS));
-        halaman.setBorder(new EmptyBorder(40, 48, 40, 48));
-        Komponen.Teks atas = new Komponen.Teks(judul, TarotTheme.FONT_H1, TarotTheme.TEXT_WHITE, 40);
-        Komponen.Teks bawah = new Komponen.Teks(keterangan, TarotTheme.FONT_BODY, TarotTheme.TEXT_MUTED, 20);
-        atas.setAlignmentX(Component.LEFT_ALIGNMENT);
-        bawah.setAlignmentX(Component.LEFT_ALIGNMENT);
-        halaman.add(atas);
-        halaman.add(Box.createVerticalStrut(8));
-        halaman.add(bawah);
-        return halaman;
+        tampilkanHalaman(new ProfilPanel(pengguna, manager, this::bukaDashboard));
     }
 
     // ==================== GULIR ====================

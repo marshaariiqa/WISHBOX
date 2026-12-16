@@ -62,8 +62,8 @@ abstract class Modal extends JPanel {
         baris.setOpaque(false);
         for (JButton tombol : new JButton[]{batal, aksi}) {
             tombol.setFont(TarotTheme.fontMedium(16));
-            tombol.setPreferredSize(new Dimension(
-                    Komponen.lebarTeks(tombol.getText(), tombol.getFont()) + 48, 48));
+            // lebar dihitung tombolnya sendiri agar teks tidak terpotong "..."
+            tombol.setPreferredSize(new Dimension(tombol.getPreferredSize().width, 48));
         }
         baris.add(batal);
         baris.add(Box.createHorizontalStrut(12));

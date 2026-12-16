@@ -203,11 +203,12 @@ public class DashboardPanel extends JPanel {
     }
 
     // ==================== KARTU STATISTIK ====================
-    private static class KartuStatistik extends JPanel {
+    /** Kartu angka ringkasan; dipakai Dashboard dan halaman Profil. */
+    static class KartuStatistik extends JPanel {
         private final int ikon;
         private final String label;
-        private final String keterangan;
-        private int nilai;
+        private final String keterangan;   // null: tanpa baris keterangan (halaman Profil)
+        private String nilai = "0";
 
         KartuStatistik(int ikon, String label, String keterangan) {
             this.ikon = ikon;
@@ -217,12 +218,18 @@ public class DashboardPanel extends JPanel {
         }
 
         void setNilai(int nilai) {
+            setNilai(String.valueOf(nilai));
+        }
+
+        void setNilai(String nilai) {
             this.nilai = nilai;
             getAccessibleContext().setAccessibleDescription(label + " " + nilai);
             repaint();
         }
 
-        @Override public Dimension getPreferredSize() { return new Dimension(240, 176); }
+        @Override public Dimension getPreferredSize() {
+            return new Dimension(240, keterangan == null ? 158 : 176);
+        }
         @Override public Dimension getMinimumSize() { return getPreferredSize(); }
 
         @Override protected void paintComponent(Graphics g) {
@@ -241,16 +248,22 @@ public class DashboardPanel extends JPanel {
             g2.setFont(TarotTheme.FONT_MEDIUM);
             g2.setColor(TarotTheme.TEXT_SECONDARY);
             g2.drawString(label, 21, 88);
-            g2.setFont(TarotTheme.FONT_STAT);
+            Font huruf = TarotTheme.FONT_STAT;   // mengecil bila angkanya tidak muat
+            while (huruf.getSize() > 16 && Komponen.lebarTeks(nilai, huruf) > getWidth() - 42) {
+                huruf = huruf.deriveFont(huruf.getSize2D() - 1f);
+            }
+            g2.setFont(huruf);
             g2.setColor(TarotTheme.TEXT_WHITE);
-            g2.drawString(String.valueOf(nilai), 21, 128);
-            g2.setFont(TarotTheme.FONT_SMALL);
-            g2.setColor(TarotTheme.TEXT_MUTED);
-            g2.drawString(keterangan, 21, 153);
+            g2.drawString(nilai, 21, 128);
+            if (keterangan != null) {
+                g2.setFont(TarotTheme.FONT_SMALL);
+                g2.setColor(TarotTheme.TEXT_MUTED);
+                g2.drawString(keterangan, 21, 153);
+            }
             g2.dispose();
         }
 
-        /** Ikon garis 20 px: 0 = hadiah, 1 = grafik naik, 2 = centang. */
+        /** Ikon garis 20 px: 0 = hadiah, 1 = grafik naik, 2 = centang, 3 = dompet. */
         private void lukisIkon(Graphics2D asal, int x, int y) {
             Graphics2D g2 = (Graphics2D) asal.create();
             g2.translate(x, y);
@@ -265,9 +278,14 @@ public class DashboardPanel extends JPanel {
             } else if (ikon == 1) {
                 p.moveTo(3, 14); p.lineTo(8, 9); p.lineTo(11, 12); p.lineTo(17, 6);
                 p.moveTo(12, 6); p.lineTo(17, 6); p.lineTo(17, 11);
-            } else {
+            } else if (ikon == 2) {
                 g2.drawOval(2, 2, 16, 16);
                 p.moveTo(6.5, 10); p.lineTo(9, 12.5); p.lineTo(13.5, 7.5);
+            } else {
+                g2.drawRoundRect(2, 4, 16, 13, 5, 5);
+                p.moveTo(18, 8.5); p.lineTo(13, 8.5); p.curveTo(10.5, 8.5, 10.5, 12.5, 13, 12.5);
+                p.lineTo(18, 12.5);
+                p.moveTo(13.5, 10.5); p.lineTo(13.6, 10.5);
             }
             g2.draw(p);
             g2.dispose();
