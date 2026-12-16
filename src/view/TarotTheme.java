@@ -404,14 +404,15 @@ public final class TarotTheme {
 
     /** Gambar sebuah wishlist: foto/ilustrasi pilihan pengguna, atau ilustrasi bawaan kategori. */
     public static JComponent createWishIllustration(Keinginan item, int width, int height) {
-        String path = item.getPathGambar();
-        if (muatGambar(path) == null) path = ilustrasiBawaan(item);
-        return createGambar(path, width, height);
+        return createGambar(jalurGambar(item), width, height);
     }
 
-    private static String ilustrasiBawaan(Keinginan item) {
+    /** Jalur gambar yang ditampilkan untuk sebuah wishlist; null bila tidak ada yang cocok. */
+    public static String jalurGambar(Keinginan item) {
+        if (muatGambar(item.getPathGambar()) != null) return item.getPathGambar();
         String nama = item.getNama().toLowerCase(Locale.ROOT);
         if (nama.contains("kamera") || nama.contains("camera")) return ILUSTRASI_KAMERA;
+        if (nama.contains("ipad") || nama.contains("tablet")) return ILUSTRASI_TABLET;
         switch (item.getKategori()) {
             case ELEKTRONIK: return ILUSTRASI_LAPTOP;
             case PENDIDIKAN: return ILUSTRASI_BUKU;

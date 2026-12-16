@@ -1,6 +1,7 @@
 package view;
 
 import exception.StorageException;
+import exception.WishNotFoundException;
 import model.Pengguna;
 import service.AuthService;
 import service.WishManager;
@@ -8,6 +9,7 @@ import storage.CsvWishRepository;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.plaf.basic.BasicScrollBarUI;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -15,8 +17,8 @@ import java.awt.geom.Path2D;
 import java.nio.file.Path;
 
 /**
- * Jendela utama setelah masuk: header (logo dan menu profil) serta area halaman.
- * Halaman Dashboard dan Profil masih sementara sampai tahap berikutnya.
+ * Jendela utama setelah masuk: header (logo dan menu profil) serta area halaman, keduanya bisa digulir.
+ * Halaman Detail dan Profil masih sementara sampai tahap berikutnya.
  */
 public class MainFrame extends JFrame {
     private final AuthService authService;
@@ -24,6 +26,8 @@ public class MainFrame extends JFrame {
     private final Pengguna pengguna;
     private final WishManager manager;
     private final JPanel areaHalaman = new JPanel(new BorderLayout());
+    private final JScrollPane gulir;
+    private final DashboardPanel dashboard;
 
     public MainFrame(AuthService authService, Path dataFolder, Pengguna pengguna) throws StorageException {
         super("WISHBOX");
@@ -36,22 +40,27 @@ public class MainFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(960, 640));
 
-        JPanel isi = new JPanel(new BorderLayout());
+        IsiGulir isi = new IsiGulir();
         isi.setBackground(TarotTheme.BG_MAIN);
         isi.add(buatHeader(), BorderLayout.NORTH);
         areaHalaman.setOpaque(false);
         isi.add(areaHalaman, BorderLayout.CENTER);
-        setContentPane(isi);
+        gulir = buatGulir(isi);
+        setContentPane(gulir);
 
+        dashboard = new DashboardPanel(manager, this::tambahWishlist, this::bukaDetail);
         bukaDashboard();
     }
 
     private JPanel buatHeader() {
-        JPanel header = new JPanel(new BorderLayout());
+        JPanel header = new JPanel(new BorderLayout()) {
+            @Override protected void paintComponent(Graphics g) {
+                g.setColor(new Color(167, 139, 250, 51));
+                g.fillRect(48, getHeight() - 1, getWidth() - 96, 1);
+            }
+        };
         header.setOpaque(false);
-        header.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, TarotTheme.BORDER_SUBTLE),
-                new EmptyBorder(12, 48, 12, 40)));
+        header.setBorder(new EmptyBorder(12, 48, 13, 40));
 
         JComponent logo = TarotTheme.createLogoComponent(false);
         logo.addMouseListener(new MouseAdapter() {
@@ -67,7 +76,7 @@ public class MainFrame extends JFrame {
         baris.add(new Komponen.Teks(pengguna.getNamaLengkap(), TarotTheme.FONT_MEDIUM,
                 TarotTheme.TEXT_WHITE, 40), BorderLayout.CENTER);
         profil.add(baris);
-        profil.addActionListener(e -> bukaMenuProfil());
+        profil.addActionListener(e -> bukaMenuProfil(profil));
 
         JPanel kanan = new JPanel(new GridBagLayout());
         kanan.setOpaque(false);
@@ -77,9 +86,10 @@ public class MainFrame extends JFrame {
     }
 
     // ==================== MENU PROFIL ====================
-    private void bukaMenuProfil() {
+    private void bukaMenuProfil(JComponent tombol) {
         Komponen.Lapisan lapisan = new Komponen.Lapisan(this, null);
-        lapisan.setLayout(new FlowLayout(FlowLayout.RIGHT, 48, 80));
+        Point bawah = SwingUtilities.convertPoint(tombol, 0, tombol.getHeight(), getRootPane());
+        lapisan.setLayout(new FlowLayout(FlowLayout.RIGHT, 48, Math.max(8, bawah.y + 4)));
 
         TarotTheme.RoundedPanel menu = new TarotTheme.RoundedPanel(
                 TarotTheme.ARC_MEDIUM, TarotTheme.BG_CARD_ALT, TarotTheme.BORDER_DEFAULT) {
@@ -167,17 +177,40 @@ public class MainFrame extends JFrame {
     }
 
     // ==================== HALAMAN ====================
-    /** Mengganti isi di bawah header. */
+    /** Mengganti isi di bawah header dan menggulir kembali ke atas. */
     public void tampilkanHalaman(JComponent halaman) {
+        KeyboardFocusManager fokus = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+        Component pemilik = fokus.getFocusOwner();
+        if (pemilik != null && SwingUtilities.isDescendingFrom(pemilik, areaHalaman)) {
+            fokus.clearFocusOwner();   // agar fokus tidak melompat ke tombol profil
+        }
         areaHalaman.removeAll();
         areaHalaman.add(halaman, BorderLayout.CENTER);
         areaHalaman.revalidate();
         areaHalaman.repaint();
+        SwingUtilities.invokeLater(() -> gulir.getVerticalScrollBar().setValue(0));
     }
 
     public void bukaDashboard() {
-        tampilkanHalaman(halamanSementara("My Wishlist",
-                "Akun ini menyimpan " + manager.totalWishlist() + " wishlist. Dashboard dibuat di Tahap 3."));
+        dashboard.segarkan();
+        tampilkanHalaman(dashboard);
+    }
+
+    /** Untuk sementara masih memakai form lama; form baru dibuat di Tahap 4. */
+    private void tambahWishlist() {
+        FormWishDialog form = new FormWishDialog(this, manager, null);
+        form.setVisible(true);
+        if (form.isSaved()) dashboard.segarkan();
+    }
+
+    private void bukaDetail(String id) {
+        try {
+            tampilkanHalaman(halamanSementara(manager.cariById(id).getNama(),
+                    "Halaman Detail dibuat di Tahap 5. Klik logo untuk kembali."));
+        } catch (WishNotFoundException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "WISHBOX", JOptionPane.ERROR_MESSAGE);
+            bukaDashboard();
+        }
     }
 
     public void bukaProfil() {
@@ -198,6 +231,51 @@ public class MainFrame extends JFrame {
         halaman.add(Box.createVerticalStrut(8));
         halaman.add(bawah);
         return halaman;
+    }
+
+    // ==================== GULIR ====================
+    private static JScrollPane buatGulir(JComponent isi) {
+        JScrollPane gulir = new JScrollPane(isi, ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,   // lebar halaman tetap sama
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        gulir.setBorder(null);
+        gulir.getViewport().setBackground(TarotTheme.BG_MAIN);
+        JScrollBar batang = gulir.getVerticalScrollBar();
+        batang.setUnitIncrement(24);
+        batang.setPreferredSize(new Dimension(10, 0));
+        batang.setUI(new BasicScrollBarUI() {
+            @Override protected void paintTrack(Graphics g, JComponent c, Rectangle r) {
+                g.setColor(TarotTheme.BG_MAIN);
+                g.fillRect(r.x, r.y, r.width, r.height);
+            }
+            @Override protected void paintThumb(Graphics g, JComponent c, Rectangle r) {
+                Graphics2D g2 = TarotTheme.halus(g);
+                g2.setColor(TarotTheme.BG_HOVER);
+                g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 6, 6);
+                g2.dispose();
+            }
+            @Override protected JButton createDecreaseButton(int orientation) { return tanpaTombol(); }
+            @Override protected JButton createIncreaseButton(int orientation) { return tanpaTombol(); }
+        });
+        return gulir;
+    }
+
+    private static JButton tanpaTombol() {
+        JButton tombol = new JButton();
+        tombol.setPreferredSize(new Dimension(0, 0));
+        return tombol;
+    }
+
+    /** Panel yang selebar jendela dan hanya bisa digulir ke atas-bawah. */
+    private static class IsiGulir extends JPanel implements Scrollable {
+        IsiGulir() { super(new BorderLayout()); }
+
+        @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
+        @Override public int getScrollableUnitIncrement(Rectangle r, int arah, int tanda) { return 24; }
+        @Override public int getScrollableBlockIncrement(Rectangle r, int arah, int tanda) { return r.height - 48; }
+        @Override public boolean getScrollableTracksViewportWidth() { return true; }
+        @Override public boolean getScrollableTracksViewportHeight() {
+            return getParent() instanceof JViewport && getParent().getHeight() > getPreferredSize().height;
+        }
     }
 
     private void keluar() {
