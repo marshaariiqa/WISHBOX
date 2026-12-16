@@ -169,6 +169,14 @@ public class WishManager {
 
     public int totalWishlist() { return items.size(); }
 
+    /** Total nilai wishlist: jumlah target semua item, berapa pun dana yang sudah terkumpul. */
+    public double totalNilai() {
+        double sum = 0;
+        for (Keinginan w : items) sum += w.hitungTotalTarget();
+        return sum;
+    }
+
+    /** Total dana yang sudah ditabung untuk semua item. */
     public double totalTerkumpul() {
         double sum = 0;
         for (Keinginan w : items) sum += w.getDanaTerkumpul();

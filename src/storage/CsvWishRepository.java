@@ -83,10 +83,8 @@ public class CsvWishRepository implements WishRepository {
                 try {
                     Keinginan w = byId.get(f.get(0));
                     if (w == null) throw new IllegalArgumentException("ID " + f.get(0) + " tidak ada di wishlist");
-                    // CATATAN: model belum punya tambahTabungan(LocalDate, ...), jadi tanggal riwayat tercatat sebagai tanggal
-                // pemuatan. Lihat README (usulan tambahan untuk Anggota 1).
-                LocalDate.parse(f.get(1));   // tetap divalidasi agar berkas rusak terdeteksi
-                w.tambahTabungan(Double.parseDouble(f.get(2)), f.size() > 3 ? f.get(3) : "");
+                    LocalDate tanggal = LocalDate.parse(f.get(1));   // tanggal asli setoran dari berkas
+                    w.tambahTabungan(tanggal, Double.parseDouble(f.get(2)), f.size() > 3 ? f.get(3) : "");
                 } catch (IllegalArgumentException | IndexOutOfBoundsException | DateTimeParseException e) {
                     throw new StorageException("Berkas " + savingFile.getFileName() + " baris " + (i + 1) + " rusak (" + e.getMessage() + ").");
                 }

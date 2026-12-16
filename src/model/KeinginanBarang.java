@@ -17,9 +17,10 @@ public class KeinginanBarang extends Keinginan {
         this.estimasiOngkir = estimasiOngkir; 
     }
 
+    /** Estimasi ongkir hanya informasi, tidak menambah target (mengikuti desain Figma). */
     @Override
     public double hitungTotalTarget() {
-        return getTargetBiaya() + estimasiOngkir;
+        return getTargetBiaya();
     }
 
     @Override

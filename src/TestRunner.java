@@ -33,17 +33,19 @@ public class TestRunner {
 
         check("Total Wishlist = 4", m.totalWishlist() == 4);
         check("Total terkumpul = Rp 9.155.000", m.totalTerkumpul() == 9_155_000);
+        check("Total nilai = jumlah target = Rp 15.670.000", m.totalNilai() == 15_670_000);
         check("Tercapai = 1, Sepatu 100%", m.totalTercapai() == 1 && m.cariById("W004").hitungPersentaseProgress() == 100);
         check("iPad 70%, AWS 50%, Yogya 20%",
                 Math.round(m.cariById("W001").hitungPersentaseProgress()) == 70
                 && m.cariById("W002").hitungPersentaseProgress() == 50
                 && m.cariById("W003").hitungPersentaseProgress() == 20);
 
-        // Ongkir ikut total target (konfirmasi Anggota 1)
+        // Ongkir hanya informasi, tidak ikut total target (mengikuti desain Figma)
         KeinginanBarang kb = m.tambahBarang("Monitor", Kategori.ELEKTRONIK, Prioritas.RENDAH, 1_000_000, 100_000, 0, "");
-        check("Barang: total target = target + ongkir", kb.hitungTotalTarget() == 1_100_000 && kb.hitungSisaKekurangan() == 1_100_000);
-        m.tambahTabungan(kb.getId(), 1_100_000, "");
-        check("Barang tercapai hanya setelah ongkir terpenuhi", kb.isTercapai() && kb.hitungSurplus() == 0);
+        check("Barang: ongkir tidak ikut total target",
+                kb.hitungTotalTarget() == 1_000_000 && kb.hitungSisaKekurangan() == 1_000_000 && kb.getEstimasiOngkir() == 100_000);
+        m.tambahTabungan(kb.getId(), 1_000_000, "");
+        check("Barang tercapai saat target biaya terpenuhi", kb.isTercapai() && kb.hitungSurplus() == 0);
         m.hapus(kb.getId());
 
         // Skenario 2
@@ -106,7 +108,8 @@ public class TestRunner {
         m.tambahBarang("Koma, di nama", Kategori.HOBI, Prioritas.RENDAH, 1000, 250.5, 0, "");
         new CsvWishRepository(dir, "tes").saveAll(m.getSemua());
         List<Keinginan> back = new CsvWishRepository(dir, "tes").loadAll();
-        check("CSV: nama berkoma & ongkir desimal aman", back.stream().anyMatch(w -> w.getNama().equals("Koma, di nama") && w.hitungTotalTarget() == 1250.5));
+        check("CSV: nama berkoma & ongkir desimal aman", back.stream().anyMatch(w -> w.getNama().equals("Koma, di nama")
+                && ((KeinginanBarang) w).getEstimasiOngkir() == 250.5 && w.hitungTotalTarget() == 1000));
         Files.writeString(dir.resolve("wishlist_rusak.csv"), "id,type,name,category,priority,targetCost,imagePath,extra\nW001,Barang,X,BUKAN_KATEGORI,TINGGI,1000,,0\n");
         expect("CSV rusak -> StorageException", StorageException.class, () -> new CsvWishRepository(dir, "rusak").loadAll());
 
