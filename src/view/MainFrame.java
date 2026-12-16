@@ -45,7 +45,8 @@ public class MainFrame extends JFrame {
         isi.add(buatHeader(), BorderLayout.NORTH);
         areaHalaman.setOpaque(false);
         isi.add(areaHalaman, BorderLayout.CENTER);
-        gulir = buatGulir(isi);
+        gulir = buatGulir(isi, TarotTheme.BG_MAIN,
+                ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);   // lebar halaman tetap sama
         setContentPane(gulir);
 
         dashboard = new DashboardPanel(manager, this::tambahWishlist, this::bukaDetail);
@@ -196,11 +197,8 @@ public class MainFrame extends JFrame {
         tampilkanHalaman(dashboard);
     }
 
-    /** Untuk sementara masih memakai form lama; form baru dibuat di Tahap 4. */
     private void tambahWishlist() {
-        FormWishDialog form = new FormWishDialog(this, manager, null);
-        form.setVisible(true);
-        if (form.isSaved()) dashboard.segarkan();
+        new FormWishDialog(this, manager, dataFolder.resolve("gambar"), null, dashboard::segarkan).tampilkan();
     }
 
     private void bukaDetail(String id) {
@@ -234,17 +232,17 @@ public class MainFrame extends JFrame {
     }
 
     // ==================== GULIR ====================
-    private static JScrollPane buatGulir(JComponent isi) {
-        JScrollPane gulir = new JScrollPane(isi, ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,   // lebar halaman tetap sama
-                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+    /** Area gulir dengan batang tipis bergaya WISHBOX; dipakai halaman utama dan form. */
+    static JScrollPane buatGulir(JComponent isi, Color latar, int kebijakan) {
+        JScrollPane gulir = new JScrollPane(isi, kebijakan, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         gulir.setBorder(null);
-        gulir.getViewport().setBackground(TarotTheme.BG_MAIN);
+        gulir.getViewport().setBackground(latar);
         JScrollBar batang = gulir.getVerticalScrollBar();
         batang.setUnitIncrement(24);
         batang.setPreferredSize(new Dimension(10, 0));
         batang.setUI(new BasicScrollBarUI() {
             @Override protected void paintTrack(Graphics g, JComponent c, Rectangle r) {
-                g.setColor(TarotTheme.BG_MAIN);
+                g.setColor(latar);
                 g.fillRect(r.x, r.y, r.width, r.height);
             }
             @Override protected void paintThumb(Graphics g, JComponent c, Rectangle r) {
@@ -266,7 +264,7 @@ public class MainFrame extends JFrame {
     }
 
     /** Panel yang selebar jendela dan hanya bisa digulir ke atas-bawah. */
-    private static class IsiGulir extends JPanel implements Scrollable {
+    static class IsiGulir extends JPanel implements Scrollable {
         IsiGulir() { super(new BorderLayout()); }
 
         @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }

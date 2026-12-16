@@ -149,6 +149,9 @@ public final class TarotTheme {
     public static final String ILUSTRASI_BUKU       = "assets/illustrations/buku.png";
     public static final String ILUSTRASI_PERJALANAN = "assets/illustrations/perjalanan.png";
 
+    /** Nilai pathGambar setelah pengguna menekan "Hapus Gambar": tampil tanpa gambar. */
+    public static final String TANPA_GAMBAR         = "tanpa-gambar.png";
+
     private static final int SISI_MAKS = 900;   // foto besar diperkecil agar ringan digambar
     private static final Map<String, BufferedImage> GAMBAR = new HashMap<>();
 
@@ -409,6 +412,7 @@ public final class TarotTheme {
 
     /** Jalur gambar yang ditampilkan untuk sebuah wishlist; null bila tidak ada yang cocok. */
     public static String jalurGambar(Keinginan item) {
+        if (TANPA_GAMBAR.equals(item.getPathGambar())) return null;
         if (muatGambar(item.getPathGambar()) != null) return item.getPathGambar();
         String nama = item.getNama().toLowerCase(Locale.ROOT);
         if (nama.contains("kamera") || nama.contains("camera")) return ILUSTRASI_KAMERA;

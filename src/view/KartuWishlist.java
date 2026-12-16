@@ -109,7 +109,7 @@ public class KartuWishlist extends JButton {
             double s = Math.max(SISI_GAMBAR / (double) gambar.getWidth(), tinggi / (double) gambar.getHeight());
             int lw = (int) Math.ceil(gambar.getWidth() * s), lh = (int) Math.ceil(gambar.getHeight() * s);
             l.drawImage(gambar, (SISI_GAMBAR - lw) / 2, (tinggi - lh) / 2, lw, lh, null);
-        } else {
+        } else if (!TarotTheme.TANPA_GAMBAR.equals(wish.getPathGambar())) {
             TarotTheme.lukisBintang(l, SISI_GAMBAR / 2, tinggi / 2, 26, TarotTheme.GOLD);
         }
         l.dispose();
