@@ -84,13 +84,19 @@ public class KartuWishlist extends JButton {
         }
         tulis(g2, TarotTheme.formatRupiah(wish.getDanaTerkumpul()) + " terkumpul", TarotTheme.FONT_ANGKA_KECIL,
                 TarotTheme.TEXT_SECONDARY, x, 178, 16);
-        String angka = (int) Math.floor(persen + 1e-9) + "%";   // 100% hanya bila benar-benar tercapai
+        String angka = persenTampil(wish) + "%";
         tulis(g2, angka, TarotTheme.FONT_ANGKA_KECIL, TarotTheme.TEXT_WHITE,
                 x + lebar - Komponen.lebarTeks(angka, TarotTheme.FONT_ANGKA_KECIL), 178, 16);
 
         g2.setColor(getModel().isRollover() || fokusKeyboard ? LAVENDER : TarotTheme.BORDER_SUBTLE);
         g2.draw(kartu);
         g2.dispose();
+    }
+
+    /** Persentase yang ditulis di layar: dibulatkan, tetapi 100 hanya bila benar-benar tercapai. */
+    static int persenTampil(Keinginan wish) {
+        if (wish.isTercapai()) return 100;
+        return (int) Math.min(99, Math.round(wish.hitungPersentaseProgress()));
     }
 
     /** Gambar di sisi kiri; hanya sudut kirinya yang bulat mengikuti kartu. */
@@ -117,7 +123,7 @@ public class KartuWishlist extends JButton {
     }
 
     /** Menggambar badge berbentuk kapsul dan mengembalikan lebarnya. */
-    private static int lencana(Graphics2D g2, String teks, int x, int y, Color latar, Color warna, Color garis) {
+    static int lencana(Graphics2D g2, String teks, int x, int y, Color latar, Color warna, Color garis) {
         int lebar = Komponen.lebarTeks(teks, TarotTheme.FONT_BADGE) + 24;
         RoundRectangle2D kapsul = new RoundRectangle2D.Float(x + 0.5f, y + 0.5f, lebar - 1f, 23f, 23f, 23f);
         if (latar != null) {
@@ -133,7 +139,7 @@ public class KartuWishlist extends JButton {
     }
 
     /** Menulis teks di dalam baris setinggi tinggiBaris yang dimulai pada koordinat atas. */
-    private static void tulis(Graphics2D g2, String teks, Font font, Color warna, int x, int atas, int tinggiBaris) {
+    static void tulis(Graphics2D g2, String teks, Font font, Color warna, int x, int atas, int tinggiBaris) {
         g2.setFont(font);
         g2.setColor(warna);
         FontMetrics fm = g2.getFontMetrics();

@@ -2,6 +2,7 @@ package view;
 
 import exception.StorageException;
 import exception.WishNotFoundException;
+import model.Keinginan;
 import model.Pengguna;
 import service.AuthService;
 import service.WishManager;
@@ -18,7 +19,7 @@ import java.nio.file.Path;
 
 /**
  * Jendela utama setelah masuk: header (logo dan menu profil) serta area halaman, keduanya bisa digulir.
- * Halaman Detail dan Profil masih sementara sampai tahap berikutnya.
+ * Halaman Profil masih sementara sampai tahap berikutnya.
  */
 public class MainFrame extends JFrame {
     private final AuthService authService;
@@ -189,6 +190,8 @@ public class MainFrame extends JFrame {
         areaHalaman.add(halaman, BorderLayout.CENTER);
         areaHalaman.revalidate();
         areaHalaman.repaint();
+        areaHalaman.setFocusable(true);
+        areaHalaman.requestFocusInWindow();   // setelah dialog ditutup, fokus tidak pindah ke tombol profil
         SwingUtilities.invokeLater(() -> gulir.getVerticalScrollBar().setValue(0));
     }
 
@@ -202,12 +205,47 @@ public class MainFrame extends JFrame {
     }
 
     private void bukaDetail(String id) {
+        Keinginan wish = cari(id);
+        if (wish == null) return;
+        tampilkanHalaman(new DetailPanel(wish, this::bukaDashboard,
+                () -> editWishlist(id), () -> hapusWishlist(id), () -> tambahTabungan(id)));
+    }
+
+    private void editWishlist(String id) {
+        Keinginan wish = cari(id);
+        if (wish == null) return;
+        new FormWishDialog(this, manager, dataFolder.resolve("gambar"), wish, () -> {
+            bukaDetail(id);
+            Toast.tampilkan(this, "Perubahan wishlist berhasil disimpan.", false);
+        }).tampilkan();
+    }
+
+    private void tambahTabungan(String id) {
+        Keinginan wish = cari(id);
+        if (wish == null) return;
+        new DialogTabungan(this, manager, wish, pesan -> {
+            bukaDetail(id);
+            Toast.tampilkan(this, pesan, false);
+        }).tampilkan();
+    }
+
+    private void hapusWishlist(String id) {
+        Keinginan wish = cari(id);
+        if (wish == null) return;
+        new DialogHapus(this, manager, wish, () -> {
+            bukaDashboard();
+            Toast.tampilkan(this, "Wishlist berhasil dihapus.", true);
+        }).tampilkan();
+    }
+
+    /** Wishlist dengan ID tersebut; bila sudah tidak ada, kembali ke Dashboard dan mengembalikan null. */
+    private Keinginan cari(String id) {
         try {
-            tampilkanHalaman(halamanSementara(manager.cariById(id).getNama(),
-                    "Halaman Detail dibuat di Tahap 5. Klik logo untuk kembali."));
+            return manager.cariById(id);
         } catch (WishNotFoundException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "WISHBOX", JOptionPane.ERROR_MESSAGE);
             bukaDashboard();
+            return null;
         }
     }
 
