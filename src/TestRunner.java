@@ -7,7 +7,7 @@ import java.nio.file.*;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Uji tanpa JUnit: java -cp out TestRunner. Memeriksa skenario HTA 2-4, Edit, Hapus, exception, CSV, dan login. */
+/** Uji tanpa JUnit: java -cp out TestRunner. Memeriksa skenario HTA 2-4, Edit, Hapus, exception, CSV, login, dan registrasi. */
 public class TestRunner {
     static int pass = 0, fail = 0;
 
@@ -113,20 +113,36 @@ public class TestRunner {
         Files.writeString(dir.resolve("wishlist_rusak.csv"), "id,type,name,category,priority,targetCost,imagePath,extra\nW001,Barang,X,BUKAN_KATEGORI,TINGGI,1000,,0\n");
         expect("CSV rusak -> StorageException", StorageException.class, () -> new CsvWishRepository(dir, "rusak").loadAll());
 
-        // ===== Login =====
+        // ===== Registrasi & Login =====
         AccountRepository ar = new CsvAccountRepository(dir);
-        AuthService a1 = new AuthService(ar);
+        AuthService a1 = new AuthService(ar);   // seed demo "raka" otomatis (CSV kosong)
+        // Daftar akun baru lewat register()
+        a1.register("agni", "agni@gmail.com", "Agni Nove", "agni123", "agni123");
         a1.loginWithGoogle("baru2@gmail.com", "Siti");
         AuthService a2 = new AuthService(ar);   // dibuka ulang
-        check("Login pakai username", a2.login("raka", "raka123").getNamaLengkap().equals("Raka Pratama"));
-        check("Login pakai email", a2.login("raka@wishbox.id", "raka123").getUsername().equals("raka"));
+        // Login akun demo
+        check("Login demo pakai username", a2.login("raka", "raka123").getNamaLengkap().equals("Raka Pratama"));
+        check("Login demo pakai email", a2.login("raka.pratama@gmail.com", "raka123").getUsername().equals("raka"));
+        // Login akun hasil register
+        check("Login register pakai username", a2.login("agni", "agni123").getNamaLengkap().equals("Agni Nove"));
+        check("Login register pakai email", a2.login("agni@gmail.com", "agni123").getUsername().equals("agni"));
         expect("Password salah", AuthenticationException.class, () -> a2.login("raka", "salah"));
         expect("Username tidak ada", AuthenticationException.class, () -> a2.login("hantu", "x"));
         expect("Login kosong", EmptyFieldException.class, () -> a2.login("", "x"));
         check("Akun Google tersimpan dan metode = Google", a2.loginWithGoogle("baru2@gmail.com", null).getMetodeLogin().equals("Google"));
         expect("Akun Google tidak bisa login dengan password", AuthenticationException.class, () -> a2.login("baru2@gmail.com", "apasaja"));
         expect("Google email tidak valid", WishboxException.class, () -> a2.loginWithGoogle("bukanemail", null));
-        check("users.csv tidak memuat password polos", !Files.readString(dir.resolve("users.csv")).contains("raka123"));
+        check("users.csv tidak memuat password polos",
+                !Files.readString(dir.resolve("users.csv")).contains("raka123")
+                && !Files.readString(dir.resolve("users.csv")).contains("agni123"));
+
+        // Validasi registrasi
+        expect("Register username pendek", WishboxException.class, () -> a2.register("ab", "x@x.com", "X", "123456", "123456"));
+        expect("Register email tidak valid", WishboxException.class, () -> a2.register("baru", "bukanemail", "X", "123456", "123456"));
+        expect("Register password pendek", WishboxException.class, () -> a2.register("baru", "b@b.com", "X", "12345", "12345"));
+        expect("Register password tidak cocok", WishboxException.class, () -> a2.register("baru", "b@b.com", "X", "123456", "654321"));
+        expect("Register username duplikat", WishboxException.class, () -> a2.register("raka", "lain@x.com", "X", "123456", "123456"));
+        expect("Register email duplikat", WishboxException.class, () -> a2.register("lain", "raka.pratama@gmail.com", "X", "123456", "123456"));
 
         System.out.println("\nLulus: " + pass + "  Gagal: " + fail);
         System.exit(fail == 0 ? 0 : 1);
