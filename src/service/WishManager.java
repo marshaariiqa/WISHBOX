@@ -200,7 +200,7 @@ public class WishManager {
     private void register(Keinginan w) { items.add(w); index.put(w.getId(), w); }
 
     private void unregister(Keinginan w) { items.remove(w); index.remove(w.getId()); }
-}
+
     // ======================= PERINGATAN TENGGAT =======================
 
     public int jumlahMendekatiTenggat() {
@@ -226,3 +226,4 @@ public class WishManager {
         else isi = lewat + " pencapaian sudah terlewat";
         return "Perhatian: " + isi + ".";
     }
+}
