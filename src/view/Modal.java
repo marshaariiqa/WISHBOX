@@ -58,12 +58,16 @@ abstract class Modal extends JPanel {
     }
 
     private static JPanel susunAksi(JButton batal, JButton aksi) {
-        JPanel baris = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        JPanel baris = new JPanel();
+        baris.setLayout(new BoxLayout(baris, BoxLayout.X_AXIS));
         baris.setOpaque(false);
+        baris.add(Box.createHorizontalGlue());   // dorong tombol ke kanan
         for (JButton tombol : new JButton[]{batal, aksi}) {
             tombol.setFont(TarotTheme.fontMedium(16));
-            // lebar dihitung tombolnya sendiri agar teks tidak terpotong "..."
-            tombol.setPreferredSize(new Dimension(tombol.getPreferredSize().width, 48));
+            Dimension d = new Dimension(140, 48);
+            tombol.setPreferredSize(d);
+            tombol.setMinimumSize(d);
+            tombol.setMaximumSize(d);
         }
         baris.add(batal);
         baris.add(Box.createHorizontalStrut(12));

@@ -74,6 +74,27 @@ public class LoginFrame extends JFrame {
         tombolGoogle.addActionListener(e -> masukDenganGoogle());
         tambah(form, tombolGoogle, 24);
 
+        // Link daftar akun baru
+        JPanel linkDaftar = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
+        linkDaftar.setOpaque(false);
+        linkDaftar.add(new Komponen.Teks("Belum punya akun?",
+                TarotTheme.FONT_BODY, TarotTheme.TEXT_MUTED, 16));
+        JLabel labelDaftar = new JLabel("Daftar");
+        labelDaftar.setFont(TarotTheme.fontMedium(14));
+        labelDaftar.setForeground(TarotTheme.VIOLET_PRIMARY);
+        labelDaftar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        labelDaftar.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) { bukaDaftar(); }
+            @Override public void mouseEntered(java.awt.event.MouseEvent e) {
+                labelDaftar.setText("<html><u>Daftar</u></html>");
+            }
+            @Override public void mouseExited(java.awt.event.MouseEvent e) {
+                labelDaftar.setText("Daftar");
+            }
+        });
+        linkDaftar.add(labelDaftar);
+        tambah(form, linkDaftar, 20);
+
         kolomEmail.addActionListener(e -> masuk());      // tombol Enter
         kolomPassword.addActionListener(e -> masuk());
 
@@ -150,6 +171,11 @@ public class LoginFrame extends JFrame {
                 pesanKesalahan(ex.getMessage());
             }
         });
+    }
+
+    private void bukaDaftar() {
+        hapusGalat();
+        DialogDaftar.tampilkan(this, authService, pengguna -> bukaAplikasi(pengguna));
     }
 
     private void bukaAplikasi(Pengguna pengguna) {
@@ -238,7 +264,7 @@ public class LoginFrame extends JFrame {
 
             g2.setFont(TarotTheme.FONT_SMALL);
             g2.setColor(TarotTheme.TEXT_MUTED);
-            g2.drawString("\u00A9 2026 WISHBOX", 64, h - 64);
+            g2.drawString("© 2026 WISHBOX", 64, h - 64);
             g2.dispose();
         }
 
