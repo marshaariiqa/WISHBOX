@@ -201,3 +201,28 @@ public class WishManager {
 
     private void unregister(Keinginan w) { items.remove(w); index.remove(w.getId()); }
 }
+    // ======================= PERINGATAN TENGGAT =======================
+
+    public int jumlahMendekatiTenggat() {
+        int c = 0;
+        for (Keinginan w : items)
+            if (w instanceof KeinginanPencapaian && ((KeinginanPencapaian) w).isMendekatiTarget()) c++;
+        return c;
+    }
+
+    public int jumlahTerlewat() {
+        int c = 0;
+        for (Keinginan w : items)
+            if (w instanceof KeinginanPencapaian && ((KeinginanPencapaian) w).isTerlewat()) c++;
+        return c;
+    }
+
+    public String pesanPeringatanTenggat() {
+        int dekat = jumlahMendekatiTenggat(), lewat = jumlahTerlewat();
+        if (dekat == 0 && lewat == 0) return "";
+        String isi;
+        if (dekat > 0 && lewat > 0) isi = dekat + " pencapaian mendekati tenggat dan " + lewat + " sudah terlewat";
+        else if (dekat > 0) isi = dekat + " pencapaian mendekati tenggat";
+        else isi = lewat + " pencapaian sudah terlewat";
+        return "Perhatian: " + isi + ".";
+    }
